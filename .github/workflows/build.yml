@@ -1,36 +1,44 @@
+name: Build README
+
 on:
+  workflow_dispatch:
+  pull_request:
   push:
-    paths:
-      - Makefile
-      - '*.json'
-      - '*.hbs'
-      - '*.ts'
+    branches:
+      - master
+
+permissions:
+  contents: write
+
+env:
+  MISE_TASK_RUN_AUTO_INSTALL: "false"
 
 jobs:
   build:
-    strategy:
-      matrix: 
-        deno-version: [ v1.x.x ]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-
-      - uses: denoland/setup-deno@v1
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5.6.2
         with:
-          deno-version: ${{ matrix.deno-version }}
-      - uses: actions/cache@v3
-        with:
-          path: |
-            ~/.deno
-            ~/.cache/deno
-          key: ${{ runner.os }}-deno@${{ matrix.deno-version }}-${{ hashFiles('**/deps.ts') }}
-      - name: Build files
-        run: make clean build
-      - name: Upload changes
-        continue-on-error: true
+          install_args: deno typos
+      - run: mise run pre-commit
+      - run: mise run build
+      - name: Commit the new README
+        if: github.event_name != 'pull_request'
         run: |
-          git config --global user.name 'github-actions'
-          git config --global user.email 'github-actions@github.com'
-          git add --all
-          git commit -am "build: Updated README"
+          git diff --quiet README.md && exit 0
+          git config user.name 'github-actions'
+          git config user.email 'github-actions@github.com'
+          git commit -m "build: Updated README" README.md
           git push
+
+  ci-check:
+    name: Check all statuses are green
+    if: always()
+    needs:
+      - build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: re-actors/alls-green@v1.3.0
+        with:
+          jobs: ${{ toJSON(needs) }}

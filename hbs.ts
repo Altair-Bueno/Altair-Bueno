@@ -1,10 +1,9 @@
 /**
  * Compile Handlebars templates using Deno
- *
  */
 
-import Handlebars from "npm:handlebars";
-import { parse } from "https://deno.land/std/flags/mod.ts";
+import Handlebars from "npm:handlebars@4.7.10";
+import { parse } from "https://deno.land/std@0.224.0/flags/mod.ts";
 
 const args = parse(Deno.args);
 

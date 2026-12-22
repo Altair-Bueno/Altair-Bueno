@@ -1,0 +1,30 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+min_version = "2026.12"
+
+[tools]
+deno = "2.9"
+typos = "1.53"
+
+[settings]
+experimental = true
+
+[hooks]
+postinstall = [
+  "mise generate git-pre-commit --write --hook pre-commit --task pre-commit",
+]
+
+[tasks.build]
+description = "Generate README.md from its template and data.json"
+run = "make clean build"
+
+[tasks.check-fmt]
+description = "Check formatting of the script"
+run = "deno fmt --check hbs.ts"
+
+[tasks.typos]
+description = "Check spelling with typos"
+run = "typos"
+
+[tasks.pre-commit]
+description = "Check what a commit must pass: formatting and spelling"
+depends = ["check-fmt", "typos"]
