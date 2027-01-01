@@ -3,7 +3,7 @@ min_version = "2026.12"
 
 [tools]
 deno = "2.9"
-typos = "1.53"
+typos = "1.54.0"
 
 [settings]
 experimental = true
